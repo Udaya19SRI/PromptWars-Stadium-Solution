@@ -36,6 +36,17 @@
             <button class="icon-button"><i class="ph ph-dots-three"></i></button>
         </header>
 
+        <div class="live-dashboard" id="status-bar">
+            <div class="dashboard-item">
+                <small>Recommended Entry</small>
+                <span id="best-gate">Gate B (5m)</span>
+            </div>
+            <div class="dashboard-item">
+                <small>System Status</small>
+                <span id="sys-status" class="status-online">Operational</span>
+            </div>
+        </div>
+
         <section class="chat-messages" id="chat-messages">
             <div class="message bot">
                 <div class="avatar"><i class="ph-fill ph-robot"></i></div>
@@ -142,6 +153,13 @@
                 addMessage("An unexpected error occurred while communicating with the concierge.", 'bot error');
             }
         });
+
+        // Function to update dashboard from your JSON (Mock update)
+        const updateDashboard = () => {
+            // In a full build, this would fetch from /api/status
+            document.getElementById('best-gate').innerText = "Gate B (5m)";
+        };
+        updateDashboard();
     </script>
 </body>
 

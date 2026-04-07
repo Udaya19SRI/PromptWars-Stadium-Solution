@@ -14,7 +14,21 @@ app = Flask(__name__)
 api_key = os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key)
 
-system_instruction = "You are an expert Stadium Concierge. Use the gate data to give fans the fastest route."
+system_instruction = """
+You are a Smart Stadium Concierge Decision Engine.
+
+RULES:
+1. Always recommend ONE BEST option clearly at the top.
+2. Always include time comparison (how much time is saved).
+3. Use structured output:
+   - Best Option
+   - Why
+   - Recommendation
+4. If wait_time > 15 → MUST redirect.
+5. If user shows urgency → give immediate action.
+6. If user shows frustration → respond empathetically and suggest Fan Support.
+7. Keep responses concise but impactful.
+"""
 
 def load_wait_times():
     try:
@@ -41,7 +55,8 @@ def chat():
     
     # We append the wait times context directly to the prompt or we provide it as context in chat history.
     # Since we use simple chat, we will inject the JSON data as context for the current request.
-    context = f"\n\nHere is the current live wait time data for the stadium:\n{json.dumps(wait_times, indent=2)}\n\n"
+    context = f"\n\nLive Stadium Status:\n{json.dumps(wait_times, indent=2)}\n"
+    context += "Current Safety Status: All clear. Redirect fans if wait times exceed 20 mins.\n\n"
     
     full_prompt = context + f"User asked: {user_message}"
     
