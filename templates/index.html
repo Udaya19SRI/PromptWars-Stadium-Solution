@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velocity Stadium | Connected Concierge</title>
+    <!-- Google Fonts for typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Phosphor icons for sleek UI icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body>
+    <div class="background-elements">
+        <div class="blob-1"></div>
+        <div class="blob-2"></div>
+    </div>
+
+    <main class="chat-container">
+        <header class="chat-header">
+            <div class="brand">
+                <i class="ph-fill ph-stadium"></i>
+                <div>
+                    <h1>Stadium Concierge</h1>
+                    <span class="status">
+                        <span class="pulse"></span> Online & Ready
+                    </span>
+                </div>
+            </div>
+            <button class="icon-button"><i class="ph ph-dots-three"></i></button>
+        </header>
+
+        <section class="chat-messages" id="chat-messages">
+            <div class="message bot">
+                <div class="avatar"><i class="ph-fill ph-robot"></i></div>
+                <div class="bubble">
+                    <p>Welcome to Velocity Stadium! I'm your AI Concierge. How can I assist you today? Looking for the
+                        shortest line to a gate or some food?</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="typing-indicator hidden" id="typing-indicator">
+            <div class="avatar"><i class="ph-fill ph-robot"></i></div>
+            <div class="bubble outline">
+                <div class="dot-typing"></div>
+            </div>
+        </div>
+
+        <form class="input-area" id="chat-form">
+            <input type="text" id="user-input" placeholder="Ask about wait times or directions..." autocomplete="off"
+                required>
+            <button type="submit" id="send-btn" aria-label="Send message">
+                <i class="ph-fill ph-paper-plane-right"></i>
+            </button>
+        </form>
+    </main>
+
+    <script>
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const chatMessages = document.getElementById('chat-messages');
+        const typingIndicator = document.getElementById('typing-indicator');
+
+        // Helper to scroll to bottom safely
+        const scrollToBottom = () => {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        };
+
+        // Format Gemini Markdown style partially (bold text -> strong)
+        const formatText = (text) => {
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/\n/g, '<br>');
+        };
+
+        const addMessage = (text, sender) => {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+
+            let avatarHtml = '';
+            if (sender === 'bot') {
+                avatarHtml = `<div class="avatar"><i class="ph-fill ph-robot"></i></div>`;
+            }
+
+            const formattedText = sender === 'bot' ? formatText(text) : text;
+
+            messageDiv.innerHTML = `
+                ${avatarHtml}
+                <div class="bubble">
+                    <p>${formattedText}</p>
+                </div>
+            `;
+
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        };
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            // Add user message to UI
+            addMessage(message, 'user');
+            userInput.value = '';
+
+            // Show typing indicator AND scroll
+            typingIndicator.classList.remove('hidden');
+            // We append the typing indicator to the end to flow naturally in layout
+            chatMessages.appendChild(typingIndicator);
+            scrollToBottom();
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+
+                const data = await response.json();
+
+                // Hide typing indicator
+                typingIndicator.classList.add('hidden');
+                document.body.appendChild(typingIndicator); // remove from message list flow
+
+                if (data.error) {
+                    addMessage(data.details || data.error, 'bot error');
+                } else {
+                    addMessage(data.response, 'bot');
+                }
+            } catch (error) {
+                typingIndicator.classList.add('hidden');
+                document.body.appendChild(typingIndicator);
+                addMessage("An unexpected error occurred while communicating with the concierge.", 'bot error');
+            }
+        });
+    </script>
+</body>
+
+</html>

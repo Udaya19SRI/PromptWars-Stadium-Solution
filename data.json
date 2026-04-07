@@ -1,0 +1,30 @@
+{
+  "Gate A": {
+    "wait_time": "25 minutes",
+    "status": "Crowded"
+  },
+  "Gate B": {
+    "wait_time": "5 minutes",
+    "status": "Moving Fast"
+  },
+  "Gate C": {
+    "wait_time": "15 minutes",
+    "status": "Steady"
+  },
+  "Gate D": {
+    "wait_time": "0 minutes",
+    "status": "Closed"
+  },
+  "Pizza Stand": {
+    "wait_time": "12 minutes",
+    "status": "Busy"
+  },
+  "Merchandise Store": {
+    "wait_time": "5 minutes",
+    "status": "Moving Fast"
+  },
+  "Restrooms": {
+    "wait_time": "2 minutes",
+    "status": "Empty"
+  }
+}
